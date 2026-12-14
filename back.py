@@ -5,7 +5,7 @@ from room_base import Room_Base
 from locker_control import LockerControl
 
 class Back(Room_Base):
-    def __init__(self, screen, lock_flag):
+    def __init__(self, screen, lock_flag, locker):
         super().__init__(screen, lock_flag)
         self.img_room = pygame.image.load("res/back/classroom_back.png")
         self.img_room = pygame.transform.smoothscale(
@@ -25,7 +25,7 @@ class Back(Room_Base):
         ).convert_alpha()
 
         self.student_rect = pygame.Rect(402, 452, 96, 93)
-        self.locker = LockerControl()
+        self.locker = locker
         self.img_hint = pygame.image.load(
             "res/back/cheat_sheet_ki.png"
         ).convert_alpha()
@@ -61,9 +61,6 @@ class Back(Room_Base):
 
         if self.cleaning_rect.collidepoint(x, y):
             self.cleaning_open = not self.cleaning_open
-
-        if self.student_rect.collidepoint(x, y):
-            self.locker.push_button()
             
     def draw(self):
         room = self.img_room.copy()

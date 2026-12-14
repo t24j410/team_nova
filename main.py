@@ -9,6 +9,7 @@ from front import Front
 from back import Back
 from window import Window
 from vent import Vent
+from locker_control import LockerControl
 
 def main():
     pygame.init()
@@ -16,10 +17,12 @@ def main():
     clock = pygame.time.Clock()
     
     lock_flag = [False, False]
+
+    locker = LockerControl()
     
     room_state = 0
-    room_ctrl = [Front(screen, lock_flag),
-                 Back(screen, lock_flag),
+    room_ctrl = [Front(screen, lock_flag, locker),
+                 Back(screen, lock_flag, locker),
                  Window(screen, lock_flag),
                  Vent(screen, lock_flag)]
     
