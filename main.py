@@ -280,6 +280,14 @@ def main():
     # 拡大表示を解除する関数
     def reset_view():
 
+        pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_ARROW)
+
+        room_ctrl[0].clock_zoom = False
+        room_ctrl[0].clock_flipped = False
+
+        room_ctrl[0].book_zoom = False
+        room_ctrl[0].book_open = False
+
         back_room.hint_zoom = False
         window_room.view = "room"
         vent_room.panel_visible = False
@@ -298,7 +306,15 @@ def main():
     # 各部屋の状態からヒント発見を判定
     def check_hints():
 
-        if room_state == 1:
+        if room_state == 0:
+            if room_ctrl[0].clock_zoom and room_ctrl[0].clock_flipped:
+                discover_hint("ぎ 3")
+
+            if room_ctrl[0].book_zoom and room_ctrl[0].book_open:
+                discover_hint("ょ 4")
+
+        elif room_state == 1:
+
 
             if back_room.cleaning_open:
                 discover_hint("つ 2")
@@ -418,14 +434,22 @@ def main():
             border_radius=5
         )
 
+        # セリフの内容を切り替える
+        if hint_message == "locker_open":
+            message1 = "カチャッ……。"
+            message2 = "どこかでロッカーの開く音が聞こえた。"
+        else:
+            message1 = "なんだこの紙は……。"
+            message2 = f"「{hint_message}」……？"
+
         line1 = hint_font.render(
-            "なんだこの紙は……。",
+            message1,
             True,
             (255, 255, 255)
         )
 
         line2 = hint_font.render(
-            f"「{hint_message}」……？",
+            message2,
             True,
             (255, 255, 255)
         )
@@ -630,9 +654,14 @@ def main():
 
                     if click_x < width:
 
+                        was_open = locker.is_open
+
                         room_ctrl[room_state].click_event(
                             click_x, click_y
                         )
+
+                        if not was_open and locker.is_open:
+                            hint_message = "locker_open"
 
                         check_hints()
 
