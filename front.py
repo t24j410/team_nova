@@ -16,6 +16,7 @@ class Front(Room_Base):
         self.clock_rect = pygame.Rect(403, 150, 62, 62)
         self.clock_zoom = False
         self.clock_flipped = False
+        self.clock_discovered = False
 
         # 時計の表面
         self.img_clock = pygame.image.load(
@@ -49,7 +50,6 @@ class Front(Room_Base):
             self.img_clock_hint, (90, 90)
         )
 
-        # ヒントの表示位置
         self.clock_hint_rect = self.img_clock_hint.get_rect(
             center=(
                 self.clock_zoom_rect.centerx,
@@ -57,12 +57,13 @@ class Front(Room_Base):
             )
         )
 
-                # 本棚のクリック範囲
+        # 本棚のクリック範囲
         self.shelf_rect = pygame.Rect(5, 380, 145, 100)
 
         # 本の状態
         self.book_zoom = False
         self.book_open = False
+        self.book_discovered = False
 
         # 閉じた本
         self.img_book_closed = pygame.image.load(
@@ -83,7 +84,6 @@ class Front(Room_Base):
             self.img_book_open, (500, 500)
         )
 
-        # 本の表示位置
         self.book_zoom_rect = self.img_book_closed.get_rect(
             center=self.screen.get_rect().center
         )
@@ -104,7 +104,6 @@ class Front(Room_Base):
             )
         )
 
-
     def click_event(self, x, y):
 
         # 時計の拡大中
@@ -112,6 +111,11 @@ class Front(Room_Base):
 
             if self.clock_zoom_rect.collidepoint(x, y):
                 self.clock_flipped = not self.clock_flipped
+
+                # ヒント発見を記録
+                if self.clock_flipped:
+                    self.clock_discovered = True
+
             else:
                 self.clock_zoom = False
                 self.clock_flipped = False
@@ -123,6 +127,11 @@ class Front(Room_Base):
 
             if self.book_zoom_rect.collidepoint(x, y):
                 self.book_open = not self.book_open
+
+                # ヒント発見を記録
+                if self.book_open:
+                    self.book_discovered = True
+
             else:
                 self.book_zoom = False
                 self.book_open = False
@@ -143,7 +152,6 @@ class Front(Room_Base):
         elif self.button_rect.collidepoint(x, y):
             self.locker.push_button()
 
-
     def draw(self):
 
         self.screen.blit(self.img_room, (0, 0))
@@ -156,13 +164,13 @@ class Front(Room_Base):
             shade = pygame.Surface(
                 self.screen.get_size(), pygame.SRCALPHA
             )
+
             shade.fill((0, 0, 0, 150))
             self.screen.blit(shade, (0, 0))
 
         # 時計の拡大表示
         if self.clock_zoom:
 
-            # 時計の裏面
             if self.clock_flipped:
 
                 self.screen.blit(
@@ -173,11 +181,15 @@ class Front(Room_Base):
                     self.img_clock_hint, self.clock_hint_rect
                 )
 
-            # 時計の表面
             else:
+
                 self.screen.blit(
                     self.img_clock, self.clock_zoom_rect
                 )
+
+            # 未発見の場合のみ黄色くする
+            if not self.clock_discovered:
+                self.draw_highlight(self.clock_zoom_rect)
 
             if self.clock_zoom_rect.collidepoint(mouse_pos):
                 pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_HAND)
@@ -187,7 +199,6 @@ class Front(Room_Base):
         # 本の拡大表示
         elif self.book_zoom:
 
-            # 開いた本
             if self.book_open:
 
                 self.screen.blit(
@@ -198,23 +209,42 @@ class Front(Room_Base):
                     self.img_book_hint, self.book_hint_rect
                 )
 
-            # 閉じた本
             else:
+
                 self.screen.blit(
                     self.img_book_closed, self.book_zoom_rect
                 )
+
+            # 未発見の場合のみ黄色くする
+            if not self.book_discovered:
+                self.draw_highlight(self.book_zoom_rect)
 
             if self.book_zoom_rect.collidepoint(mouse_pos):
                 pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_HAND)
             else:
                 pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_ARROW)
 
-        # 通常時のカーソル変更
-        elif (self.button_rect.collidepoint(mouse_pos)
-              or self.clock_rect.collidepoint(mouse_pos)
-              or self.shelf_rect.collidepoint(mouse_pos)):
-
-            pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_HAND)
-
+        # 通常画面
         else:
-            pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_ARROW)
+
+            # 未開錠の場合のみ黄色くする
+            if not self.locker.is_open:
+                self.draw_highlight(self.button_rect)
+
+            # 時計のヒントが未発見の場合
+            if not self.clock_discovered:
+                self.draw_highlight(self.clock_rect)
+
+            # 本のヒントが未発見の場合
+            if not self.book_discovered:
+                self.draw_highlight(self.shelf_rect)
+
+            # 発見済みでもカーソル変更は維持
+            if (self.button_rect.collidepoint(mouse_pos)
+                or self.clock_rect.collidepoint(mouse_pos)
+                or self.shelf_rect.collidepoint(mouse_pos)):
+
+                pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_HAND)
+
+            else:
+                pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_ARROW)

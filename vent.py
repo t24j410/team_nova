@@ -1,4 +1,3 @@
-
 import os
 import pygame
 from room_base import Room_Base
@@ -117,12 +116,15 @@ class Vent(Room_Base):
         self.img_room = self.load_image(
             image_dir, "vent_lock.png"
         )
+
         self.img_hint = self.load_image(
             image_dir, "vent_hinnto_matched.png"
         )
+
         self.img_panel = self.load_image(
             image_dir, "panel.png"
         )
+
         self.img_open = self.load_image(
             image_dir, "vent_open.png"
         )
@@ -131,11 +133,6 @@ class Vent(Room_Base):
         self.panel_rect = pygame.Rect(430, 453, 145, 112)
         self.exit_rect = pygame.Rect(323, 297, 177, 324)
         self.back_rect = pygame.Rect(123, 561, 135, 43)
-
-        self.img_highlight = pygame.Surface(
-            self.hint_rect.size, pygame.SRCALPHA
-        )
-        self.img_highlight.fill((255, 255, 0, 50))
 
         font_path = pygame.font.match_font(
             "meiryo,yugothic,msgothic,hiraginosans,"
@@ -239,18 +236,17 @@ class Vent(Room_Base):
         canvas = self.canvas
         canvas.fill((0, 0, 0))
 
+        # 背景の描画
         if self.passlock.unlocked:
             canvas.blit(self.img_open, (0, 0))
+
         elif self.hint_revealed:
             canvas.blit(self.img_hint, (0, 0))
+
         else:
             canvas.blit(self.img_room, (0, 0))
 
-        if self.hint_hover:
-            canvas.blit(
-                self.img_highlight, self.hint_rect.topleft
-            )
-
+        # パスロック画面
         if self.panel_visible:
             canvas.blit(self.img_panel, (0, 0))
             self.passlock.disp_passcode(canvas)
@@ -308,6 +304,54 @@ class Vent(Room_Base):
 
             canvas.blit(message, (123, 615))
 
+        # 黄色ハイライト
+        if not self.escaped:
+
+            # パスロック操作中
+            if self.panel_visible:
+
+                self.draw_highlight(
+                    self.back_rect, canvas
+                )
+
+                self.draw_highlight(
+                    self.passlock.clear_rect, canvas
+                )
+
+                self.draw_highlight(
+                    self.passlock.delete_rect, canvas
+                )
+
+                self.draw_highlight(
+                    self.passlock.confirm_rect, canvas
+                )
+
+                # ひらがなの入力キー
+                for rect, character in self.passlock.keys:
+                    self.draw_highlight(rect, canvas)
+
+            # 開錠後の出口
+            elif self.passlock.unlocked:
+
+                self.draw_highlight(
+                    self.exit_rect, canvas
+                )
+
+            # 通常画面
+            else:
+
+                # 未発見のヒント
+                if not self.hint_revealed:
+                    self.draw_highlight(
+                        self.hint_rect, canvas
+                    )
+
+                # パスロックの操作盤
+                self.draw_highlight(
+                    self.panel_rect, canvas
+                )
+
+        # 脱出成功画面
         if self.escaped:
             shade = pygame.Surface(
                 self.IMAGE_SIZE, pygame.SRCALPHA
